@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>raccourci : pilotez votre serveur Ubuntu avec des raccourcis de 2 à 5 lettres</title>
+<meta name="description" content="raccourci transforme une machine virtuelle Ubuntu Server en environnement pilotable par plus de 160 raccourcis courts : up, in, ports, dps, gs. CLI, recherche interactive, bannière de connexion, paquet Debian.">
+<meta name="theme-color" content="#0f1419">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1419'/%3E%3Ctext x='10' y='44' font-family='monospace' font-size='30' font-weight='700' fill='%23e95420'%3E%3E_%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#0f1419;--bg2:#161c24;--card:#1a212b;--line:#2a3441;--tx:#e6edf3;--mut:#9aa7b4;--acc:#e95420;--acc2:#ff7a45;--ok:#4ade80;--code:#0a0e13;--r:14px;color-scheme:dark}
+:root[data-theme=light]{--bg:#f7f8fa;--bg2:#eef1f5;--card:#ffffff;--line:#d9dfe7;--tx:#16202b;--mut:#4f5d6b;--acc:#c7410f;--acc2:#e95420;--ok:#15803d;--code:#101820;color-scheme:light}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
+a{color:var(--acc2);text-decoration:none}a:hover{text-decoration:underline}
+code,pre,.mono{font-family:ui-monospace,"Ubuntu Mono",SFMono-Regular,Menlo,Consolas,monospace}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px}
+.logo{font-weight:800;font-size:19px;color:var(--tx)}.logo span{color:var(--acc)}
+nav{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+nav a{color:var(--mut);padding:6px 10px;border-radius:8px;font-size:15px}nav a:hover{color:var(--tx);background:var(--bg2);text-decoration:none}
+.tbtn{background:none;border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:5px 9px;cursor:pointer;font-size:14px}
+.tbtn:hover{color:var(--tx)}
+.hero{padding:72px 22px 40px;display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+.tag{display:inline-block;font-size:13px;color:var(--acc2);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);padding:3px 11px;border-radius:99px;margin-bottom:18px}
+h1{font-size:clamp(34px,5vw,54px);line-height:1.1;margin:0 0 18px;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--acc)}
+.lead{color:var(--mut);font-size:19px;max-width:560px;margin:0 0 26px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:26px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:10px;font-weight:600;border:1px solid transparent;cursor:pointer;font-size:15px}
+.btn.p{background:var(--acc);color:#fff}.btn.p:hover{background:var(--acc2);text-decoration:none}
+.btn.g{background:transparent;border-color:var(--line);color:var(--tx)}.btn.g:hover{background:var(--bg2);text-decoration:none}
+.term{background:var(--code);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.term .tb{display:flex;align-items:center;gap:7px;padding:10px 14px;background:#1b222c;color:#9aa7b4;font-size:13px}
+.term .tb i{width:11px;height:11px;border-radius:50%;display:block}
+.term pre{margin:0;padding:16px 18px;color:#d6e2ee;font-size:13.2px;line-height:1.55;overflow-x:auto;white-space:pre}
+.g1{color:#4ade80}.o1{color:#ff7a45}.d1{color:#7d8a98}.y1{color:#facc15}.r1{color:#f87171}
+.cmd{display:flex;align-items:stretch;background:var(--code);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cmd code{flex:1;padding:12px 14px;color:#d6e2ee;font-size:14px;overflow-x:auto;white-space:nowrap}
+.cmd code b{color:var(--ok);font-weight:400}
+.copy{border:0;border-left:1px solid var(--line);background:#1b222c;color:#c4cfda;padding:0 15px;cursor:pointer;font-size:13px}
+.copy:hover{background:#243040}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0 10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;text-align:center}
+.stat b{display:block;font-size:34px;color:var(--acc);line-height:1.1}.stat span{color:var(--mut);font-size:14px}
+section{padding:64px 0}section.alt{background:var(--bg2);border-block:1px solid var(--line)}
+h2{font-size:clamp(26px,3.4vw,36px);margin:0 0 10px;letter-spacing:-.015em}
+.sub{color:var(--mut);max-width:680px;margin:0 0 34px;font-size:17px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.card h3{margin:0 0 6px;font-size:18px}.card p{margin:0;color:var(--mut);font-size:15px}
+.card .ic{font:700 15px ui-monospace,monospace;color:var(--acc);margin-bottom:10px;display:block}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}
+.ba .row{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+.ba .row:last-child{border:0}.split>*,.hero>*,.grid3>*{min-width:0}.ba .l{flex:1;min-width:0;color:var(--mut)}.ba .l code{white-space:normal;word-break:break-word}.ba .l code{color:var(--r1,#f87171)}.ba .r{flex:0 0 130px}
+.ba .r code{color:var(--ok);font-weight:700}
+.ba .l code{color:#f0a08a;font-size:13.5px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.tools input{flex:1;min-width:230px;background:var(--card);border:1px solid var(--line);color:var(--tx);padding:11px 14px;border-radius:10px;font-size:15px}
+.tools input:focus,.chip:focus-visible,.tab:focus-visible,.btn:focus-visible,.copy:focus-visible,a:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chip{background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:99px;padding:5px 13px;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tw{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--card)}
+.scroll{max-height:560px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{position:sticky;top:0;background:var(--bg2);text-align:left;padding:10px 14px;color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.05em;z-index:1}
+td{padding:10px 14px;border-top:1px solid var(--line);vertical-align:top}
+td:first-child{white-space:nowrap}td code,.card code,.faq code,li code,p code{background:color-mix(in srgb,var(--acc) 12%,var(--code));color:#e5eef7;padding:2px 7px;border-radius:6px;font-size:13.5px}
+td .k{color:var(--acc2);font-weight:700}
+.badge{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:1px 8px;white-space:nowrap}
+.count{color:var(--mut);font-size:14px;margin:0 0 10px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tab{background:var(--card);border:1px solid var(--line);color:var(--mut);padding:8px 15px;border-radius:10px;cursor:pointer;font-size:15px}
+.tab[aria-selected=true]{border-color:var(--acc);color:var(--tx);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.panel{display:none}.panel.on{display:block}
+.panel pre{background:var(--code);color:#d6e2ee;border:1px solid var(--line);border-radius:10px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:0 0 12px;position:relative}
+.panel p{color:var(--mut);margin:0 0 12px;font-size:15px}
+.steps{counter-reset:s;display:grid;gap:12px;padding:0;list-style:none;margin:0}
+.steps li{counter-increment:s;display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.steps li::before{content:counter(s);flex:0 0 30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700}
+.steps b{display:block}.steps span{color:var(--mut);font-size:15px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 18px;margin-bottom:10px}
+summary{cursor:pointer;padding:15px 0;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";color:var(--acc);font-size:20px}details[open] summary::after{content:"−"}
+details p{color:var(--mut);margin:0 0 16px;font-size:15.5px}
+.arch{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.arch div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:14px;color:var(--mut)}
+.arch b{display:block;color:var(--tx);margin-bottom:4px}
+footer{border-top:1px solid var(--line);padding:34px 0;color:var(--mut);font-size:14.5px}
+.fl{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.fl nav a{padding:0 10px 0 0}
+@media (max-width:900px){.hero,.split{grid-template-columns:1fr}.grid3,.arch{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}.hero{padding-top:44px}}
+@media (max-width:560px){.grid3,.arch{grid-template-columns:1fr}nav a.h{display:none}td{padding:9px 10px}.ba .r{flex-basis:90px}}
+@media print{header,.tools,.chips{display:none}}
+
+:root{--bg:#0b0f14;--bg2:#10161d;--card:#131a22;--line:#222d3a;--acc:#e95420;--acc2:#ff8a5c;--glow:rgba(233,84,32,.18)}
+:root[data-theme=light]{--bg:#f6f7f9;--bg2:#eceff3;--card:#fff;--line:#dbe1e8;--glow:rgba(199,65,15,.10)}
+body{background:var(--bg);-webkit-font-smoothing:antialiased}
+header{background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.logo{display:flex;align-items:center;gap:9px;letter-spacing:-.01em}
+.logo span{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--acc),#b83b0f);color:#fff;font:700 14px ui-monospace,monospace;box-shadow:0 4px 14px var(--glow)}
+.hero-bg{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero-bg::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 420px at 78% -8%,var(--glow),transparent 70%),radial-gradient(600px 300px at 8% 8%,rgba(56,189,248,.07),transparent 70%),linear-gradient(var(--line) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/44px 44px;opacity:.55;-webkit-mask-image:linear-gradient(#000 35%,transparent 95%);mask-image:linear-gradient(#000 35%,transparent 95%)}
+.hero-bg>*{position:relative}
+.tag{background:color-mix(in srgb,var(--acc) 10%,transparent);display:inline-flex;align-items:center;gap:8px}
+.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(74,222,128,.18)}
+h1 em{background:linear-gradient(90deg,var(--acc),#ffb38f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{transition:transform .15s,box-shadow .15s,background .15s}.btn.p{box-shadow:0 8px 24px var(--glow)}.btn:hover{transform:translateY(-1px)}
+.stat{background:linear-gradient(180deg,var(--card),var(--bg2));transition:border-color .2s}.stat:hover{border-color:var(--acc)}
+.stat b{background:linear-gradient(180deg,#fff,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme=light] .stat b{background:none;color:var(--acc)}
+.eyebrow{font:600 12.5px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--acc2);margin-bottom:10px}
+.eyebrow::before{content:"// ";opacity:.6}
+.card{transition:transform .2s,border-color .2s,box-shadow .2s;background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--card) 70%,var(--bg)))}
+.card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--acc) 55%,var(--line));box-shadow:0 14px 34px rgba(0,0,0,.22)}
+.card .ic{display:inline-block;padding:3px 9px;border-radius:6px;background:color-mix(in srgb,var(--acc) 12%,transparent);font-size:12.5px}
+section.alt{background:linear-gradient(180deg,var(--bg2),var(--bg))}
+/* terminal pro */
+.term{background:#0a0d12;border:1px solid #2a3544;box-shadow:0 30px 70px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.03) inset,0 0 60px var(--glow)}
+.term .tb{background:linear-gradient(180deg,#232c38,#1a212b);border-bottom:1px solid #2a3544;padding:11px 14px;position:relative;color:#8b98a6}
+.term .tb span{position:absolute;left:0;right:0;text-align:center;margin:0!important;font:12.5px ui-monospace,monospace;pointer-events:none}
+.term .tb em{margin-left:auto;font:11px ui-monospace,monospace;color:#5c6978;font-style:normal;z-index:1}
+.term pre{color:#cfd9e3;font-size:13px;line-height:1.62;background:radial-gradient(500px 200px at 100% 0,rgba(233,84,32,.06),transparent)}
+.term pre .p{color:#4ade80;font-weight:700}.term pre .u{color:#38bdf8}.term pre .c{color:#7d8a98;font-style:italic}.term pre .s{color:#facc15}
+.cur{display:inline-block;width:8px;height:15px;background:#e6edf3;vertical-align:-2px;margin-left:2px;animation:bl 1.05s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.term pre.rv{white-space:normal}.rv>*{white-space:pre;display:block;opacity:0;transform:translateY(4px);animation:rv .35s ease forwards;animation-delay:calc(var(--i)*60ms)}
+@keyframes rv{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.cur{animation:none}.rv>*{animation:none;opacity:1;transform:none}.card,.btn{transition:none}}
+.cmd{background:#0a0d12;border-color:#2a3544;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.tools input{background:var(--card);padding:13px 16px;border-radius:12px}
+.tools input:focus{border-color:var(--acc);box-shadow:0 0 0 4px var(--glow);outline:none}
+.tw{box-shadow:0 14px 40px rgba(0,0,0,.18)}tbody tr:hover td{background:color-mix(in srgb,var(--acc) 6%,transparent)}
+.panel pre{background:#0a0d12;border-color:#2a3544}
+footer{background:var(--bg2)}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="logo" href="#top"><span>&gt;_</span> raccourci</a>
+<nav aria-label="Navigation principale">
+<a class="h" href="#fonctions">Fonctionnalités</a><a href="#reference">Raccourcis</a><a href="#installation">Installation</a><a class="h" href="#cli">CLI</a><a class="h" href="#faq">FAQ</a>
+<a href="https://github.com/dspitech/ubuntu-raccourcis">GitHub</a>
+<button class="tbtn" id="theme" type="button" aria-label="Changer de thème">Thème</button>
+</nav></div></header>
+
+<main id="top">
+<div class="hero-bg"><div class="wrap hero">
+<div>
+<span class="tag">Gratuit · Licence MIT · Ubuntu 20.04 à 24.04</span>
+<h1>Votre serveur Ubuntu, piloté par <em>2 à 5 lettres</em></h1>
+<p class="lead">raccourci remplace les longues commandes d'administration par plus de 160 raccourcis intuitifs : <code>up</code> pour tout mettre à jour, <code>ports</code> pour voir ce qui écoute, <code>dps</code> pour les conteneurs.</p>
+<div class="cta"><a class="btn p" href="#installation">Installer en 1 minute</a><a class="btn g" href="#reference">Voir les 162 raccourcis</a></div>
+<div class="cmd"><code><b>$</b> sudo apt install raccourci</code><button class="copy" type="button" data-copy="sudo apt install raccourci">Copier</button></div>
+</div>
+<div class="term" aria-label="Aperçu de la bannière de connexion">
+<div class="tb"><i style="background:#f87171"></i><i style="background:#facc15"></i><i style="background:#4ade80"></i><span>admin@vm-prod: ~</span><em>ssh</em></div>
+<pre class="rv"><span style="--i:0"><span class="p">$</span> ssh admin@vm-prod</span>
+<span style="--i:2"><span class="o1">raccourci</span>  vm-prod  Ubuntu 24.04.5 LTS</span>
+<span class="d1" style="--i:3">──────────────────────────────────────────────</span>
+<span style="--i:4"> Noyau  6.8.0-45-generic    Uptime  3 days, 2 hours</span>
+<span style="--i:5"> CPU    <span class="g1">[###.................]</span>  17%</span>
+<span style="--i:6"> RAM    <span class="g1">[######..............]</span>  31%  1.2G / 3.8G</span>
+<span style="--i:7"> Disque <span class="g1">[########............]</span>  40%  6.6G / 16G</span>
+<span style="--i:8"> IP     192.168.1.20</span>
+<span style="--i:9"> Services  <span class="g1">[OK]</span> ssh  <span class="g1">[OK]</span> ufw  <span class="g1">[OK]</span> nginx  <span class="r1">[KO]</span> docker</span>
+<span class="d1" style="--i:10">──────────────────────────────────────────────</span>
+<span style="--i:11"> <span class="y1">up</span>     Mise à jour complète</span>
+<span style="--i:12"> <span class="y1">sys</span>    Tableau de bord complet</span>
+<span style="--i:13"> <span class="y1">ports</span>  Ports ouverts et processus associés</span>
+<span style="--i:14"> <span class="y1">dps</span>    Conteneurs en cours d'exécution</span>
+<span style="--i:16"><span class="p">admin@vm-prod</span>:<span class="u">~</span>$ up<span class="cur"></span></span></pre>
+</div>
+</div>
+
+</div><div class="wrap"><div class="stats">
+<div class="stat"><b>162</b><span>raccourcis</span></div>
+<div class="stat"><b>12</b><span>modules (apt, docker, git…)</span></div>
+<div class="stat"><b>2</b><span>shells : bash et zsh</span></div>
+<div class="stat"><b>4</b><span>méthodes d'installation</span></div>
+</div></div>
+
+<section id="probleme"><div class="wrap">
+<div class="eyebrow">Pourquoi</div>
+<h2>Moins de frappe, moins d'erreurs</h2>
+<p class="sub">Les commandes d'administration sont longues et faciles à oublier. Chaque raccourci en regroupe plusieurs, avec des protections.</p>
+<div class="split">
+<div class="card ba">
+<div class="row"><div class="l"><code>sudo apt update &amp;&amp; sudo apt full-upgrade -y &amp;&amp; sudo apt autoremove -y &amp;&amp; sudo apt autoclean</code></div><div class="r"><code>up</code></div></div>
+<div class="row"><div class="l"><code>sudo ss -tulpn</code></div><div class="r"><code>ports</code></div></div>
+<div class="row"><div class="l"><code>docker ps</code></div><div class="r"><code>dps</code></div></div>
+<div class="row"><div class="l"><code>sudo nginx -t &amp;&amp; sudo systemctl reload nginx</code></div><div class="r"><code>ngxtest</code></div></div>
+<div class="row"><div class="l"><code>journalctl -p 3 -xb</code></div><div class="r"><code>err</code></div></div>
+<div class="row"><div class="l"><code>sudo ufw allow 443</code></div><div class="r"><code>allow 443</code></div></div>
+</div>
+<div>
+<p class="sub" style="margin-bottom:14px">Une fois installé, le quotidien ressemble à ceci :</p>
+<div class="term"><pre><span class="p">$</span> up                      <span class="d1"># update + full-upgrade + nettoyage</span>
+<span class="p">$</span> in nginx certbot        <span class="d1"># installe des paquets</span>
+<span class="p">$</span> allow 443               <span class="d1"># ouvre le port 443 dans UFW</span>
+<span class="p">$</span> ngxtest                 <span class="d1"># teste puis recharge Nginx</span>
+<span class="p">$</span> logs nginx              <span class="d1"># journal du service en direct</span>
+<span class="p">$</span> dsh monconteneur        <span class="d1"># shell dans un conteneur</span>
+<span class="p">$</span> gc "correction du bug"  <span class="d1"># git commit</span>
+<span class="p">$</span> bkp /var/www            <span class="d1"># sauvegarde horodatée</span></pre></div>
+</div></div></div></section>
+
+<section class="alt" id="fonctions"><div class="wrap">
+<div class="eyebrow">Fonctionnalités</div>
+<h2>Ce que contient raccourci</h2>
+<p class="sub">Un paquet Debian unique qui prépare toute la machine, pour tous les utilisateurs.</p>
+<div class="grid3">
+<div class="card"><span class="ic">01 / 162</span><h3>Plus de 160 raccourcis</h3><p>12 modules : apt, système, fichiers, réseau, Docker, Git, Nginx, utilisateurs, disques, sauvegardes, journaux, outils.</p></div>
+<div class="card"><span class="ic">02 / CLI</span><h3>CLI <code>raccourci</code></h3><p>Liste, recherche, ajout et suppression de raccourcis, diagnostic, mise à jour et désinstallation en une commande.</p></div>
+<div class="card"><span class="ic">03 / r</span><h3>Recherche interactive</h3><p>Tapez <code>r</code> : filtrage en direct avec fzf, ou menu Bash natif si fzf est absent.</p></div>
+<div class="card"><span class="ic">04 / SSH</span><h3>Bannière dynamique</h3><p>À chaque connexion : CPU, RAM, disque, IP, état des services et rappel des raccourcis essentiels.</p></div>
+<div class="card"><span class="ic">05 / TAB</span><h3>Complétion TAB</h3><p>Pour bash et zsh, y compris les services systemd, conteneurs Docker et utilisateurs.</p></div>
+<div class="card"><span class="ic">06 / .deb</span><h3>Paquet Debian propre</h3><p><code>apt install</code>, <code>remove</code> et <code>purge</code>, avec fichiers de configuration suivis par dpkg.</p></div>
+</div></div></section>
+
+<section id="securite"><div class="wrap">
+<div class="eyebrow">Sécurité</div>
+<h2>Sûr par conception</h2>
+<p class="sub">Les actions risquées demandent une confirmation, et le pare-feu ne vous verrouille jamais dehors.</p>
+<div class="grid3">
+<div class="card"><h3>Confirmations</h3><p><code>off</code>, <code>reb</code> et <code>clean</code> demandent confirmation et signalent les sessions ouvertes.</p></div>
+<div class="card"><h3>Pare-feu prudent</h3><p><code>fwon</code> autorise d'abord le port SSH détecté dans <code>sshd</code>, puis active UFW.</p></div>
+<div class="card"><h3>Protections</h3><p><code>own</code>, <code>perm</code> et <code>mine</code> refusent d'agir sur <code>/</code>. <code>dclean</code> ne touche aux volumes qu'avec une seconde confirmation.</p></div>
+<div class="card"><h3>Mises à jour vérifiées</h3><p>Les sommes SHA-256 sont contrôlées avant toute installation depuis une release.</p></div>
+<div class="card"><h3>Dépôt APT signé</h3><p>Le dépôt est hébergé sur GitHub Pages, avec une clé GPG pour vérifier les paquets.</p></div>
+<div class="card"><h3>Désinstallation propre</h3><p>Vos données personnelles ne sont jamais supprimées sans l'option <code>--user-data</code>.</p></div>
+</div></div></section>
+
+<section class="alt" id="reference"><div class="wrap">
+<div class="eyebrow">Référence</div>
+<h2>Les 162 raccourcis</h2>
+<p class="sub">Cherchez par nom, description ou catégorie. Les arguments entre <code>&lt;&gt;</code> sont obligatoires, ceux entre <code>[]</code> facultatifs.</p>
+<div class="tools"><input id="q" type="search" placeholder="Rechercher : docker, port, sauvegarde, git…" aria-label="Rechercher un raccourci" autocomplete="off"></div>
+<div class="chips" id="chips" role="group" aria-label="Filtrer par catégorie"></div>
+<p class="count" id="count" aria-live="polite"></p>
+<div class="tw"><div class="scroll"><table><thead><tr><th>Raccourci</th><th>Description</th><th>Catégorie</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+</div></section>
+
+<section id="installation"><div class="wrap">
+<div class="eyebrow">Installation</div>
+<h2>Installation</h2>
+<p class="sub">Quatre méthodes, toutes aboutissent au même paquet Debian. Ouvrez ensuite un nouveau terminal, ou lancez <code>exec bash</code>.</p>
+<div class="tabs" role="tablist" id="tabs">
+<button class="tab" role="tab" aria-selected="true" data-p="p1">Dépôt APT (recommandé)</button>
+<button class="tab" role="tab" aria-selected="false" data-p="p2">Fichier .deb</button>
+<button class="tab" role="tab" aria-selected="false" data-p="p3">Script</button>
+<button class="tab" role="tab" aria-selected="false" data-p="p4">Depuis les sources</button>
+</div>
+<div class="panel on" id="p1">
+<pre>sudo mkdir -p /etc/apt/keyrings
+curl -fsSL https://dspitech.github.io/ubuntu-raccourcis/raccourci.gpg | sudo tee /etc/apt/keyrings/raccourci.gpg &gt;/dev/null
+echo "deb [signed-by=/etc/apt/keyrings/raccourci.gpg] https://dspitech.github.io/ubuntu-raccourcis stable main" | sudo tee /etc/apt/sources.list.d/raccourci.list
+sudo apt update
+sudo apt install raccourci
+exec bash</pre>
+<p>Les mises à jour arrivent ensuite avec <code>sudo apt upgrade</code> ou <code>raccourci update</code>.</p>
+<button class="btn g copy2" type="button">Copier les commandes</button>
+</div>
+<div class="panel" id="p2">
+<pre>wget https://github.com/dspitech/ubuntu-raccourcis/releases/latest/download/raccourci_latest_all.deb
+sudo apt install ./raccourci_latest_all.deb
+exec bash</pre><button class="btn g copy2" type="button">Copier les commandes</button>
+</div>
+<div class="panel" id="p3">
+<pre>curl -fsSL https://raw.githubusercontent.com/dspitech/ubuntu-raccourcis/main/install.sh | sudo bash
+exec bash</pre>
+<p>Le script télécharge le dernier paquet, vérifie sa somme SHA-256 puis l'installe. Options : <code>--version 1.0.0</code>, <code>--repo compte/depot</code>, <code>--no-recommends</code>. Pour lire le script avant de l'exécuter : <code>curl -fsSL &lt;url&gt; -o install.sh &amp;&amp; less install.sh &amp;&amp; sudo bash install.sh</code>.</p>
+<button class="btn g copy2" type="button">Copier les commandes</button>
+</div>
+<div class="panel" id="p4">
+<pre>git clone https://github.com/dspitech/ubuntu-raccourcis.git
+cd ubuntu-raccourcis
+sudo ./install.sh --local
+exec bash</pre><button class="btn g copy2" type="button">Copier les commandes</button>
+</div>
+
+<h2 style="margin-top:46px">Premiers pas</h2>
+<ol class="steps">
+<li><div><b>Voir tous les raccourcis</b><span>Tapez <code>raccourci</code>, ou <code>raccourci list docker</code> pour une seule catégorie.</span></div></li>
+<li><div><b>Chercher par mot-clé</b><span><code>raccourci search ssh</code> ou, plus simple, <code>r</code> pour la recherche interactive.</span></div></li>
+<li><div><b>Comprendre un raccourci</b><span><code>raccourci which clean</code> affiche exactement ce qu'il exécute.</span></div></li>
+<li><div><b>Vérifier la machine</b><span><code>raccourci doctor</code> contrôle les dépendances, et <code>--fix</code> installe celles qui manquent.</span></div></li>
+</ol>
+</div></section>
+
+<section class="alt" id="cli"><div class="wrap">
+<div class="eyebrow">Ligne de commande</div>
+<h2>Le CLI <code>raccourci</code></h2>
+<p class="sub">Une seule commande pour gérer, chercher et faire évoluer vos raccourcis.</p>
+<div class="tw"><div class="scroll"><table><thead><tr><th>Commande</th><th>Rôle</th></tr></thead><tbody>
+<tr><td><code>raccourci list [-v] [catégorie]</code></td><td>Liste les raccourcis par catégorie. <code>-v</code> montre aussi la commande exécutée.</td></tr>
+<tr><td><code>raccourci search &lt;mot&gt;</code></td><td>Cherche dans les noms, descriptions et commandes.</td></tr>
+<tr><td><code>raccourci ui</code> ou <code>r</code></td><td>Sélecteur interactif.</td></tr>
+<tr><td><code>raccourci which &lt;nom&gt;</code></td><td>Affiche le code source d'un raccourci.</td></tr>
+<tr><td><code>raccourci run &lt;nom&gt; [args]</code></td><td>Exécute un raccourci depuis un script ou une tâche cron.</td></tr>
+<tr><td><code>raccourci add / remove / edit</code></td><td>Ajoute, supprime ou édite vos raccourcis personnalisés.</td></tr>
+<tr><td><code>raccourci export / import</code></td><td>Partage vos raccourcis entre machines.</td></tr>
+<tr><td><code>raccourci doctor [--fix] [--apps]</code></td><td>Diagnostic complet. <code>--apps</code> ajoute Docker, Nginx, certbot et Fail2Ban.</td></tr>
+<tr><td><code>raccourci conflicts</code></td><td>Liste les raccourcis qui masquent une commande système.</td></tr>
+<tr><td><code>raccourci stats</code> / <code>tip</code></td><td>Nombre de raccourcis par catégorie, ou un raccourci au hasard pour apprendre.</td></tr>
+<tr><td><code>raccourci update [--check]</code></td><td>Met à jour la suite.</td></tr>
+<tr><td><code>raccourci uninstall [--purge]</code></td><td>Désinstalle la suite.</td></tr>
+</tbody></table></div></div>
+
+<h2 style="margin-top:46px">Vos propres raccourcis</h2>
+<p class="sub">Ajoutez les vôtres : ils apparaissent dans la liste, la recherche et la complétion comme les raccourcis natifs.</p>
+<div class="term"><pre><span class="p">$</span> raccourci add logsnginx "sudo tail -f /var/log/nginx/error.log" "Erreurs Nginx en direct"
+<span class="p">$</span> raccourci add --global deploy "cd /srv/app &amp;&amp; git pull &amp;&amp; docker compose up -d" "Déploiement"
+<span class="p">$</span> raccourci remove logsnginx
+<span class="p">$</span> raccourci export mes-raccourcis.sh      <span class="d1"># puis import sur une autre machine</span></pre></div>
+</div></section>
+
+<section id="archi"><div class="wrap">
+<div class="eyebrow">Architecture</div>
+<h2>Sous le capot</h2>
+<p class="sub">Chaque raccourci est annoté dans son module. La liste, la recherche, la bannière et la documentation lisent ces annotations : rien n'est dupliqué.</p>
+<div class="arch">
+<div><b>12 modules</b>Scripts shell par domaine : <code>01-apt.sh</code> à <code>12-tools.sh</code>.</div>
+<div><b>Bibliothèques</b>Analyse, interface, configuration, diagnostic, mise à jour et désinstallation.</div>
+<div><b>Paquet .deb</b>Construit par <code>build-deb.sh</code>, architecture <code>all</code>.</div>
+<div><b>CI/CD</b>GitHub Actions : contrôles ShellCheck, tests, release et dépôt APT.</div>
+</div></div></section>
+
+<section class="alt" id="faq"><div class="wrap">
+<div class="eyebrow">FAQ</div>
+<h2>Questions fréquentes</h2><p class="sub">Compatibilité, conflits et désinstallation.</p>
+<details><summary>Quels systèmes sont compatibles ?</summary><p>Ubuntu 20.04, 22.04, 24.04 et supérieur, avec bash 4.4 ou supérieur et zsh 5 ou supérieur. Debian 11 et supérieur fonctionne aussi, sans la bannière de connexion, car Debian n'a pas <code>update-motd.d</code>.</p></details>
+<details><summary>Un raccourci peut-il masquer une commande existante ?</summary><p>Oui, quelques-uns : <code>gs</code> (Ghostscript), <code>dc</code> (calculatrice), <code>ex</code> (éditeur) et <code>info</code>. Ils ne s'appliquent qu'au shell interactif : utilisez <code>command gs</code> pour l'appel d'origine. Les scripts et programmes ne sont pas affectés. <code>raccourci conflicts</code> donne la liste exacte pour votre machine.</p></details>
+<details><summary>Comment désinstaller raccourci ?</summary><p><code>raccourci uninstall</code> retire le programme et conserve la configuration. Ajoutez <code>--purge</code> pour supprimer aussi <code>/etc/raccourci</code>, et <code>--user-data</code> pour supprimer vos raccourcis personnalisés. Avec apt : <code>sudo apt remove raccourci</code> ou <code>sudo apt purge raccourci</code>.</p></details>
+<details><summary>Le script d'installation est-il sûr ?</summary><p>Il vérifie la somme SHA-256 du paquet avant l'installation. Vous pouvez aussi le lire avant de l'exécuter, ou choisir l'installation par le dépôt APT signé.</p></details>
+<details><summary>Quelles dépendances faut-il ?</summary><p>bash, coreutils, awk, grep, sed, findutils, procps, iproute2, curl et sudo. Sont recommandés : fzf, ufw, htop, tree, git et rsync. Docker, Nginx, certbot et Fail2Ban sont optionnels.</p></details>
+<details><summary>Comment contribuer ?</summary><p>Ajoutez une fonction annotée (<code>@desc</code>, <code>@cat</code>, <code>@usage</code>) dans le module concerné. Aucune autre liste n'est à mettre à jour. Consultez <a href="https://github.com/dspitech/ubuntu-raccourcis/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p></details>
+</div></section>
+</main>
+
+<footer><div class="wrap fl">
+<div><b>raccourci</b> v1.0.0 · Licence MIT<br>Un projet de <a href="https://github.com/dspitech">dspitech</a></div>
+<nav aria-label="Liens du projet"><a href="https://github.com/dspitech/ubuntu-raccourcis">Code source</a><a href="https://github.com/dspitech/ubuntu-raccourcis/releases">Releases</a><a href="https://github.com/dspitech/ubuntu-raccourcis/issues">Signaler un problème</a><a href="https://github.com/dspitech/ubuntu-raccourcis/blob/main/CHANGELOG.md">Changelog</a></nav>
+</div></footer>
+
+<script>
+const DATA=[{"name": "Paquets (APT)", "id": "apt", "items": [["up", "Mise à jour complète (update, full-upgrade, autoremove, autoclean)"], ["in <paquet> [paquet...]", "Installe un ou plusieurs paquets"], ["un <paquet> [paquet...]", "Supprime un paquet avec sa configuration puis nettoie les orphelins"], ["s <mot>", "Recherche un paquet dans les dépôts"], ["info <paquet>", "Affiche les détails d'un paquet (sinon ouvre le manuel info GNU)"], ["clean", "Nettoyage complet : cache apt, orphelins, configs résiduelles, anciens noyaux"], ["outd", "Liste les paquets pouvant être mis à jour"], ["pin <paquet>", "Bloque la mise à jour d'un paquet (apt-mark hold)"], ["unpin <paquet>", "Débloque la mise à jour d'un paquet"], ["pkgof <fichier|commande>", "Indique quel paquet fournit un fichier ou une commande"], ["pkgls <paquet>", "Liste les fichiers installés par un paquet"], ["inst", "Liste les paquets installés manuellement"], ["aptfx", "Répare un système APT cassé (dpkg --configure, install -f)"]]}, {"name": "Système, services et matériel", "id": "system", "items": [["sys", "Tableau de bord complet (OS, noyau, uptime, CPU, RAM, disque, température)"], ["off [-y]", "Éteint la machine (confirmation, -y pour l'ignorer)"], ["reb [-y]", "Redémarre la machine (confirmation, -y pour l'ignorer)"], ["st <service>", "Statut d'un service (systemctl status)"], ["sta <service>", "Démarre un service"], ["sto <service>", "Arrête un service"], ["res <service>", "Redémarre un service"], ["ena <service>", "Active un service au démarrage et le lance (enable --now)"], ["dis <service>", "Désactive un service au démarrage et l'arrête (disable --now)"], ["logs <service>", "Journal d'un service en direct (50 dernières lignes puis suivi)"], ["err", "Erreurs système récentes du démarrage courant (journalctl -p 3 -xb)"], ["svc", "Liste les services en cours d'exécution"], ["fail", "Liste les services en échec"], ["tmr", "Liste les tâches planifiées (timers systemd)"], ["topcpu", "Top 10 des processus les plus gourmands en CPU"], ["topmem", "Top 10 des processus les plus gourmands en RAM"], ["killp <nom>", "Arrête proprement un processus par son nom (SIGTERM puis SIGKILL sur demande)"], ["mem", "Mémoire et swap en clair"], ["cpu", "Informations détaillées sur le processeur"], ["tz [fuseau]", "Affiche ou change le fuseau horaire"]]}, {"name": "Fichiers, droits et archives", "id": "files", "items": [["..", "Remonte d'un dossier"], ["...", "Remonte de deux dossiers"], ["....", "Remonte de trois dossiers"], ["-", "Retourne au dossier précédent"], ["ll [chemin]", "Liste détaillée avec tailles lisibles"], ["la [chemin]", "Liste tous les fichiers, y compris cachés"], ["lt [chemin]", "Liste triée par date, du plus récent au plus ancien"], ["tree [dossier]", "Arborescence sur 2 niveaux"], ["mkcd <dossier>", "Crée un dossier (parents inclus) et s'y place"], ["bak <fichier|dossier>", "Sauvegarde horodatée (fichier.bak_AAAAMMJJ-HHMMSS)"], ["ex <archive> [dossier]", "Extraction universelle (tar, gz, bz2, xz, zst, zip, 7z, rar, deb)"], ["own <utilisateur> <chemin>", "Change le propriétaire et le groupe, récursivement (chown -R user:user)"], ["mine <chemin>", "Prend la propriété d'un chemin pour l'utilisateur courant"], ["perm <octal> <chemin>", "Change les droits en octal, récursivement (chmod -R)"], ["cx <fichier>", "Rend un fichier exécutable"], ["ff <nom> [dossier]", "Recherche rapide de fichiers par nom (insensible à la casse)"], ["big", "Les 15 plus gros éléments du dossier courant"], ["bigf", "Les 15 plus gros fichiers de l'arborescence courante"]]}, {"name": "Réseau, sécurité et SSH", "id": "network", "items": [["ippub", "Affiche l'adresse IP publique"], ["iploc", "Affiche les adresses IP locales par interface"], ["ports", "Ports ouverts et processus associés (ss -tulpn)"], ["fw", "Statut du pare-feu UFW avec numéros de règles"], ["allow <port|port/proto|service>", "Ouvre un port ou un service dans UFW"], ["deny <port|port/proto|service>", "Bloque un port ou un service dans UFW"], ["fwdel <numero>", "Supprime une règle UFW par son numéro (voir fw)"], ["fwon", "Active UFW en autorisant d'abord SSH pour éviter tout verrouillage"], ["fwoff", "Désactive UFW (confirmation)"], ["banlist", "IP bannies par Fail2Ban, jail par jail"], ["unban <ip>", "Débannit une IP dans Fail2Ban"], ["genpass [longueur]", "Génère un mot de passe fort aléatoire (24 caractères par défaut)"], ["sshkey", "Affiche la clé publique SSH (propose d'en générer une si absente)"], ["sshcopy <utilisateur@hote>", "Copie votre clé publique sur un serveur (ssh-copy-id)"], ["sshcheck", "Vérifie la configuration sshd et affiche les réglages sensibles"], ["nettest", "Teste la connectivité (passerelle, Internet, DNS, HTTPS)"], ["dnsq <domaine>", "Résout un nom de domaine (dig, sinon getent)"], ["speed", "Mesure rapide du débit descendant"]]}, {"name": "Docker et conteneurs", "id": "docker", "items": [["d <args>", "Raccourci vers docker"], ["dc <args>", "Raccourci vers docker compose"], ["dps", "Conteneurs en cours d'exécution"], ["dpsa", "Tous les conteneurs, y compris arrêtés"], ["dlog <conteneur>", "Logs d'un conteneur en temps réel"], ["dsh <conteneur>", "Ouvre un shell interactif (bash ou sh) dans un conteneur"], ["dup", "docker compose up -d (démarre la pile du dossier courant)"], ["ddown", "docker compose down (arrête et supprime la pile)"], ["dres", "docker compose restart"], ["dcl [service]", "Logs de la pile compose en direct"], ["dimg", "Liste les images Docker"], ["dstat", "Consommation CPU et RAM des conteneurs (instantané)"], ["dstop <conteneur|all>", "Arrête un conteneur, ou tous avec \"all\""], ["dclean [--volumes]", "Purge conteneurs arrêtés, réseaux et images inutilisées (--volumes en plus)"]]}, {"name": "Git", "id": "git", "items": [["gs", "Statut git concis avec la branche"], ["ga [fichiers]", "Ajoute des fichiers (tout si aucun argument)"], ["gc \"message\"", "Commit avec message (les guillemets sont optionnels)"], ["gac \"message\"", "Ajoute tout puis commit avec message"], ["gp", "Pousse la branche courante"], ["gpl", "Récupère et fusionne les changements distants (pull)"], ["gl [nombre]", "Historique graphique (25 derniers commits par défaut)"], ["gb", "Liste les branches avec leur dernier commit"], ["gco <branche|fichier>", "Change de branche ou restaure un fichier (checkout)"], ["gnew <branche>", "Crée une branche et s'y place"], ["gd [fichier]", "Différences non commitées"], ["gundo", "Annule le dernier commit en gardant les modifications"], ["gst", "Met les modifications de côté (stash)"], ["gsp", "Récupère les modifications mises de côté (stash pop)"], ["gcl <url> [dossier]", "Clone un dépôt"]]}, {"name": "Web, Nginx et certificats", "id": "web", "items": [["ngxtest", "Teste la configuration Nginx puis recharge si elle est valide"], ["ngxlog", "Journal d'erreurs Nginx en direct"], ["ngxacc", "Journal d'accès Nginx en direct"], ["ngxls", "Liste les sites Nginx disponibles et activés"], ["ngxon <site>", "Active un site Nginx puis teste et recharge"], ["ngxoff <site>", "Désactive un site Nginx puis teste et recharge"], ["sslrenew", "Renouvelle les certificats Let's Encrypt (certbot renew)"], ["sslls", "Liste les certificats gérés par certbot et leur expiration"], ["sslnew <domaine>", "Obtient un certificat Nginx pour un domaine (certbot --nginx)"], ["sslchk <domaine>", "Affiche l'émetteur et les dates du certificat HTTPS d'un domaine"], ["hdr <url>", "En-têtes HTTP d'une URL (curl -I, redirections suivies)"]]}, {"name": "Utilisateurs et sessions", "id": "users", "items": [["uls", "Liste les comptes utilisateurs humains (UID 1000 et plus) et root"], ["uadd <utilisateur>", "Crée un utilisateur (assistant adduser)"], ["udel <utilisateur>", "Supprime un utilisateur (propose de supprimer aussi son dossier personnel)"], ["usudo <utilisateur>", "Donne les droits sudo à un utilisateur"], ["unsudo <utilisateur>", "Retire les droits sudo à un utilisateur"], ["uadmin", "Liste les membres du groupe sudo"], ["upass [utilisateur]", "Change le mot de passe d'un utilisateur (le vôtre par défaut)"], ["ulock <utilisateur>", "Verrouille un compte (connexion par mot de passe impossible)"], ["uunlock <utilisateur>", "Déverrouille un compte"], ["ugrp [utilisateur]", "Groupes et identifiants d'un utilisateur"], ["ulast", "Dernières connexions"], ["uwho", "Qui est connecté et que fait-il"], ["ukick <utilisateur>", "Déconnecte tous les processus et sessions d'un utilisateur"]]}, {"name": "Disques et stockage", "id": "disk", "items": [["dfh", "Espace disque des systèmes de fichiers réels"], ["blk", "Arborescence des disques et partitions"], ["mnt [peripherique dossier]", "Liste les montages, ou monte un périphérique"], ["umnt <peripherique|dossier>", "Démonte un périphérique ou un dossier"], ["inod", "Utilisation des inodes"], ["dsk [chemin]", "Les 15 plus gros dossiers d'un chemin (sans changer de système de fichiers)"], ["smart <peripherique>", "Santé SMART d'un disque"], ["swap", "Affiche l'usage du swap"], ["trim", "Lance fstrim sur tous les systèmes de fichiers compatibles"], ["uuid", "UUID et types des partitions (blkid)"], ["fstab", "Affiche /etc/fstab sans commentaires"]]}, {"name": "Sauvegardes", "id": "backup", "items": [["bkp <chemin>", "Sauvegarde un dossier ou fichier en archive tar.gz horodatée"], ["bketc", "Sauvegarde la configuration système /etc"], ["bkpls", "Liste les sauvegardes disponibles"], ["bkpr <archive> <destination>", "Restaure une archive dans un dossier de destination"], ["bkprot [nombre]", "Ne garde que les N sauvegardes les plus récentes (7 par défaut)"], ["rs <source> <destination>", "Synchronise deux dossiers avec rsync (archive, progression)"]]}, {"name": "Journaux et diagnostic", "id": "logs", "items": [["jl", "Journal système complet en direct"], ["jt", "Journal du jour"], ["jsz", "Taille occupée par le journal systemd"], ["jvac [taille]", "Réduit le journal systemd à une taille donnée (200M par défaut)"], ["auth", "Dernières connexions SSH réussies et échouées"], ["sshf", "Top 10 des IP ayant échoué à se connecter en SSH"], ["syslg", "Fichier syslog en direct"], ["dmg", "Erreurs et avertissements du noyau (dmesg)"], ["tl <fichier>", "Suit un fichier de log en direct (sudo si nécessaire)"], ["logsz", "Les 15 fichiers ou dossiers les plus lourds de /var/log"]]}, {"name": "Outils divers", "id": "tools", "items": [["r [mot-clé]", "Recherche interactive des raccourcis (fzf ou menu natif) et exécution"], ["rl", "Recharge le shell (reprend la configuration et les raccourcis)"], ["h <mot>", "Recherche dans l'historique des commandes"], ["paths", "Affiche le PATH, une entrée par ligne"], ["now", "Date et heure en plusieurs formats"], ["calc <expression>", "Calculatrice (+ - * / % ^ et parenthèses)"], ["serve [port]", "Serveur web local du dossier courant (8000 par défaut)"], ["wx [ville]", "Météo d'une ville (service wttr.in)"], ["sha <fichier>", "Empreinte SHA-256 d'un fichier"], ["note <texte>", "Ajoute une note horodatée dans ~/.notes"], ["notes", "Affiche les notes enregistrées"], ["cls", "Efface l'écran"], ["tip", "Affiche un raccourci au hasard pour apprendre"]]}];
+const $=s=>document.querySelector(s);
+let cat='all',txt='';
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const all=DATA.flatMap(c=>c.items.map(i=>({n:i[0],d:i[1],c:c.name,id:c.id})));
+function chips(){
+  const el=$('#chips');
+  el.innerHTML=['<button class="chip" type="button" aria-pressed="true" data-c="all">Toutes ('+all.length+')</button>']
+   .concat(DATA.map(c=>'<button class="chip" type="button" aria-pressed="false" data-c="'+c.id+'">'+esc(c.name.replace(/ \(.*\)/,''))+' ('+c.items.length+')</button>')).join('');
+  el.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;
+    el.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));render();});
+}
+function render(){
+  const q=txt.toLowerCase().split(/\s+/).filter(Boolean);
+  const list=all.filter(r=>(cat==='all'||r.id===cat)&&q.every(w=>(r.n+' '+r.d+' '+r.c).toLowerCase().includes(w)));
+  $('#rows').innerHTML=list.map(r=>{const m=r.n.match(/^(\S+)(.*)$/);
+    return '<tr><td><code><span class="k">'+esc(m[1])+'</span>'+esc(m[2])+'</code></td><td>'+esc(r.d)+'</td><td><span class="badge">'+esc(r.c.replace(/ \(.*\)/,''))+'</span></td></tr>'}).join('')
+    ||'<tr><td colspan="3">Aucun raccourci ne correspond à votre recherche.</td></tr>';
+  $('#count').textContent=list.length+' raccourci'+(list.length>1?'s':'')+' affiché'+(list.length>1?'s':'');
+}
+$('#q').addEventListener('input',e=>{txt=e.target.value;render()});
+chips();render();
+function copy(t,b){const ok=()=>{const o=b.textContent;b.textContent='Copié';setTimeout(()=>b.textContent=o,1400)};
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,ok);
+  else{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();ok()}}
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>copy(b.dataset.copy,b)));
+document.querySelectorAll('.copy2').forEach(b=>b.addEventListener('click',()=>copy(b.parentElement.querySelector('pre').textContent,b)));
+$('#tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t)return;
+  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id===t.dataset.p));});
+$('#theme').addEventListener('click',()=>{const r=document.documentElement;
+  const dark=(r.dataset.theme||'dark')==='dark';
+  r.dataset.theme=dark?'light':'dark'});
+</script>
+</body>
+</html>
